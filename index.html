@@ -444,6 +444,43 @@
         .payment-amount.negative {
             color: var(--danger-color);
         }
+
+        /* Chart Fixes */
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        #monthlyChart, #collectionChart {
+            max-height: 250px;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        @media (max-width: 768px) {
+            .chart-wrapper {
+                height: 200px;
+            }
+            #monthlyChart, #collectionChart {
+                max-height: 200px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .chart-wrapper {
+                height: 220px;
+            }
+            #monthlyChart, #collectionChart {
+                max-height: 220px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -619,7 +656,9 @@
             <div class="col-md-6">
                 <div class="form-section">
                     <h5>📊 মাসিক আয়</h5>
-                    <canvas id="monthlyChart" height="200"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6">
@@ -923,7 +962,9 @@
         
         <div class="form-section">
             <h5>📈 কালেকশন চার্ট</h5>
-            <canvas id="collectionChart" height="200"></canvas>
+            <div class="chart-wrapper">
+                <canvas id="collectionChart"></canvas>
+            </div>
         </div>
         
         <div class="form-section">
@@ -2065,6 +2106,7 @@ function updateDashboard() {
 
 // ==================== CHARTS ====================
 function initCharts() {
+    // Monthly Chart
     const ctx1 = document.getElementById('monthlyChart').getContext('2d');
     monthlyChart = new Chart(ctx1, {
         type: 'bar',
@@ -2085,11 +2127,17 @@ function initCharts() {
                 legend: { display: false }
             },
             scales: {
-                y: { beginAtZero: true }
+                y: { 
+                    beginAtZero: true,
+                    ticks: {
+                        maxTicksLimit: 6
+                    }
+                }
             }
         }
     });
     
+    // Collection Chart
     const ctx2 = document.getElementById('collectionChart').getContext('2d');
     collectionChart = new Chart(ctx2, {
         type: 'doughnut',
@@ -2105,8 +2153,16 @@ function initCharts() {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'bottom' }
-            }
+                legend: { 
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                }
+            },
+            cutout: '70%'
         }
     });
     
@@ -2114,6 +2170,7 @@ function initCharts() {
 }
 
 function updateCharts() {
+    // Monthly Chart Update
     const monthlyData = new Array(12).fill(0);
     payments.forEach(p => {
         const month = new Date(p.date).getMonth();
@@ -2123,8 +2180,10 @@ function updateCharts() {
     if (monthlyChart) {
         monthlyChart.data.datasets[0].data = monthlyData;
         monthlyChart.update();
+        monthlyChart.resize();
     }
     
+    // Collection Chart Update
     let totalReceived = 0, totalDue = 0;
     students.forEach(s => {
         totalReceived += (s.received || 0);
@@ -2134,8 +2193,10 @@ function updateCharts() {
     if (collectionChart) {
         collectionChart.data.datasets[0].data = [totalReceived, totalDue];
         collectionChart.update();
+        collectionChart.resize();
     }
     
+    // Recent Activities
     const activities = document.getElementById('recentActivities');
     if (payments.length === 0) {
         activities.innerHTML = '<p class="text-muted text-center py-3">কোনো কার্যক্রম নেই</p>';
