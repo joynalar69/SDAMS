@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ছাত্র ডেটাবেস ও অ্যাকাউন্টস ম্যানেজমেন্ট সিস্টেম</title>
+    
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #1e293b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            padding-bottom: 80px;
+        }
+        
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .login-card h2 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .login-card .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        
+        .login-card .form-control {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .login-card .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .login-btn {
+            background: var(--primary-color);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            width: 100%;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Main App */
+        .app-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .top-bar .app-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            font-size: 1.2rem;
+        }
+        
+        .top-bar .app-title span {
+            color: var(--primary-color);
+        }
+        
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 8px 16px 8px 40px;
+            border-radius: 30px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        
+        .notification-badge {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge .badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger-color);
+            font-size: 10px;
+            padding: 3px 6px;
+        }
+        
+        /* Dashboard Cards */
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .icon {
+            font-size: 2rem;
+            opacity: 0.7;
+        }
+        
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .stat-card .label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        /* Quick Buttons */
+        .quick-btn {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+        }
+        
+        .quick-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .quick-btn i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .quick-btn span {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 1000;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 16px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #94a3b8;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .bottom-nav .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .bottom-nav .nav-item i {
+            font-size: 1.5rem;
+        }
+        
+        .bottom-nav .nav-item span {
+            font-size: 0.7rem;
+            margin-top: 2px;
+        }
+        
+        .bottom-nav .nav-item .badge-nav {
+            position: absolute;
+            top: -2px;
+            right: 6px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+        
+        /* Pages */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Form Styling */
+        .form-section {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .form-section h5 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: 10px 14px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        /* Table */
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .search-box {
+                max-width: 100%;
+                margin: 0;
+                order: 3;
+                flex: 1 1 100%;
+            }
+            
+            .stat-card .number {
+                font-size: 1.3rem;
+            }
+            
+            .login-card {
+                padding: 24px;
+            }
+        }
+        
+        /* Misc */
+        .bg-soft-primary { background: #eef2ff; }
+        .bg-soft-success { background: #ecfdf5; }
+        .bg-soft-danger { background: #fef2f2; }
+        .bg-soft-warning { background: #fffbeb; }
+        
+        .text-primary-custom { color: var(--primary-color); }
+        
+        .btn-primary-custom {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .student-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e2e8f0;
+        }
+        
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast-custom {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            margin-bottom: 10px;
+            animation: slideInRight 0.3s;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Firebase Status */
+        .firebase-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .firebase-status.connected {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+        
+        .firebase-status.disconnected {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+        
+        .firebase-status i {
+            margin-right: 6px;
+        }
+        
+        /* Payment History */
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .payment-row:last-child {
+            border-bottom: none;
+        }
+        
+        .payment-amount {
+            font-weight: 700;
+            color: var(--success-color);
+        }
+        
+        .payment-amount.negative {
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="login-container">
+    <div class="login-card">
+        <h2>📚 ছাত্র ডেটাবেস</h2>
+        <p class="subtitle">অ্যাকাউন্টস ম্যানেজমেন্ট সিস্টেম</p>
+        
+        <div class="mb-3">
+            <label class="form-label">ইউজারনেম</label>
+            <input type="text" id="loginUsername" class="form-control" value="mkshihab" placeholder="ইউজারনেম দিন">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">পাসওয়ার্ড</label>
+            <input type="password" id="loginPassword" class="form-control" value="076" placeholder="পাসওয়ার্ড দিন">
+        </div>
+        
+        <button class="login-btn" onclick="handleLogin()">
+            <i class="bi bi-box-arrow-in-right"></i> লগইন করুন
+        </button>
+        
+        <div class="mt-3 text-center">
+            <small class="text-muted">ডিফল্ট: mkshihab / 076</small>
+        </div>
+    </div>
+</div>
+
+<!-- Main App -->
+<div id="appContainer" class="app-container">
+    
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="app-title">
+            📚 <span>STUDENT</span> DB
+        </div>
+        
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="globalSearch" placeholder="খুঁজুন (ID, নাম, মোবাইল...)">
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+            <span id="firebaseStatus" class="firebase-status disconnected">
+                <i class="bi bi-cloud-slash"></i> অফলাইন
+            </span>
+            
+            <div class="notification-badge" onclick="showNotification('🔔', 'কোনো নতুন নোটিফিকেশন নেই')">
+                <i class="bi bi-bell fs-4"></i>
+                <span class="badge rounded-pill bg-danger">3</span>
+            </div>
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Pages -->
+    <div id="pageHome" class="page active">
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="totalStudents">0</div>
+                            <div class="label">👨‍🎓 মোট ছাত্র</div>
+                        </div>
+                        <i class="bi bi-people icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="totalReceived">0</div>
+                            <div class="label">💰 প্রাপ্তি</div>
+                        </div>
+                        <i class="bi bi-arrow-down-circle icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-danger">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="totalDue">0</div>
+                            <div class="label">💸 বাকি</div>
+                        </div>
+                        <i class="bi bi-exclamation-circle icon text-danger"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="processingCount">0</div>
+                            <div class="label">📂 প্রসেসিং</div>
+                        </div>
+                        <i class="bi bi-hourglass-split icon text-warning"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="completedCount">0</div>
+                            <div class="label">✅ সম্পন্ন</div>
+                        </div>
+                        <i class="bi bi-check-circle icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card border-left-danger">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="number" id="dropoutCount">0</div>
+                            <div class="label">❌ ড্রপআউট</div>
+                        </div>
+                        <i class="bi bi-x-circle icon text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Buttons -->
+        <div class="row g-3 mb-4">
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('addStudent')">
+                    <i class="bi bi-person-plus"></i>
+                    <span>ছাত্র যোগ</span>
+                </button>
+            </div>
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('studentList')">
+                    <i class="bi bi-list-ul"></i>
+                    <span>ছাত্র তালিকা</span>
+                </button>
+            </div>
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('search')">
+                    <i class="bi bi-search"></i>
+                    <span>খুঁজুন</span>
+                </button>
+            </div>
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('reports')">
+                    <i class="bi bi-file-text"></i>
+                    <span>রিপোর্ট</span>
+                </button>
+            </div>
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('accounts')">
+                    <i class="bi bi-wallet2"></i>
+                    <span>অ্যাকাউন্টস</span>
+                </button>
+            </div>
+            <div class="col-4 col-md-2">
+                <button class="quick-btn" onclick="navigateTo('settings')">
+                    <i class="bi bi-gear"></i>
+                    <span>সেটিংস</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chart -->
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-section">
+                    <h5>📊 মাসিক আয়</h5>
+                    <canvas id="monthlyChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-section">
+                    <h5>🔄 সাম্প্রতিক কার্যক্রম</h5>
+                    <div id="recentActivities">
+                        <p class="text-muted text-center py-3">কোনো কার্যক্রম নেই</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Page: Add Student -->
+    <div id="pageAddStudent" class="page">
+        <div class="form-section">
+            <h5>👤 ব্যক্তিগত তথ্য</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">ছাত্র আইডি *</label>
+                    <input type="text" id="studentId" class="form-control" placeholder="যেমন: STU2025001">
+                    <small class="text-muted">আপনি নিজেই আইডি দিন</small>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ছাত্রের নাম *</label>
+                    <input type="text" id="studentName" class="form-control" placeholder="পূর্ণ নাম">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">পিতার নাম</label>
+                    <input type="text" id="fatherName" class="form-control" placeholder="পিতার নাম">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">মাতার নাম</label>
+                    <input type="text" id="motherName" class="form-control" placeholder="মাতার নাম">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">মোবাইল নম্বর</label>
+                    <input type="text" id="mobileNumber" class="form-control" placeholder="০১XXXXXXXXX">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">বিকল্প নম্বর</label>
+                    <input type="text" id="altNumber" class="form-control" placeholder="বিকল্প নম্বর">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ঠিকানা</label>
+                    <input type="text" id="address" class="form-control" placeholder="ঠিকানা">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ইমেইল</label>
+                    <input type="email" id="email" class="form-control" placeholder="ইমেইল">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">এনআইডি/জন্মনিবন্ধন</label>
+                    <input type="text" id="nid" class="form-control" placeholder="এনআইডি নম্বর">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ছবি (URL)</label>
+                    <input type="text" id="photoUrl" class="form-control" placeholder="ছবির URL লিংক">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h5>📚 একাডেমিক তথ্য</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">এন্ট্রি তারিখ</label>
+                    <input type="date" id="entryDate" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ভর্তি তারিখ</label>
+                    <input type="date" id="admissionDate" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">স্কুল সেশন</label>
+                    <input type="text" id="session" class="form-control" placeholder="২০২৫-২৬">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">উদ্দেশ্য</label>
+                    <input type="text" id="purpose" class="form-control" placeholder="উদ্দেশ্য">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ব্যাচ নং</label>
+                    <input type="text" id="batchNo" class="form-control" placeholder="ব্যাচ নং">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">সেন্সেই নাম</label>
+                    <input type="text" id="senseiName" class="form-control" placeholder="সেন্সেই নাম">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">সার্টিফিকেশন</label>
+                    <input type="text" id="certification" class="form-control" placeholder="সার্টিফিকেশন">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">বর্তমান স্ট্যাটাস</label>
+                    <select id="currentStatus" class="form-select">
+                        <option value="Processing">প্রসেসিং</option>
+                        <option value="Completed">সম্পন্ন</option>
+                        <option value="Drop Out">ড্রপআউট</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">চূড়ান্ত স্ট্যাটাস</label>
+                    <input type="text" id="finalStatus" class="form-control" placeholder="চূড়ান্ত স্ট্যাটাস">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h5>💰 অ্যাকাউন্টস বিভাগ</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">এডমিশন ফি</label>
+                    <input type="number" id="admissionFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ফাইল প্রসেসিং ফি</label>
+                    <input type="number" id="fileFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ভিসা ফি</label>
+                    <input type="number" id="visaFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ট্যাক্স সাপোর্ট ফি</label>
+                    <input type="number" id="taxFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ব্যাংক সাপোর্ট ফি</label>
+                    <input type="number" id="bankFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">বই বিক্রয়</label>
+                    <input type="number" id="bookSale" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">অতিরিক্ত ফি</label>
+                    <input type="number" id="additionalFee" class="form-control fee-input" value="0" oninput="calculateTotal()">
+                </div>
+            </div>
+            
+            <hr class="my-3">
+            
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">মোট ফি</label>
+                    <input type="text" id="totalFees" class="form-control" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">প্রাপ্তি</label>
+                    <input type="number" id="receivedAmount" class="form-control" value="0" oninput="calculateTotal()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">বাকি</label>
+                    <input type="text" id="dueAmount" class="form-control" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">নেট প্রাপ্য</label>
+                    <input type="text" id="netReceivable" class="form-control" readonly>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <label class="form-label">বর্ণনা (Narration)</label>
+                <textarea id="narration" class="form-control" rows="2" placeholder="বিস্তারিত বর্ণনা"></textarea>
+            </div>
+            
+            <div class="mt-3">
+                <button class="btn btn-primary-custom" onclick="saveStudent()">
+                    <i class="bi bi-save"></i> ছাত্র সংরক্ষণ করুন
+                </button>
+                <button class="btn btn-secondary" onclick="clearStudentForm()">
+                    <i class="bi bi-arrow-counterclockwise"></i> ফর্ম রিসেট
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Page: Student List -->
+    <div id="pageStudentList" class="page">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>👨‍🎓 ছাত্র তালিকা</h5>
+            <button class="btn btn-primary-custom btn-sm" onclick="navigateTo('addStudent')">
+                <i class="bi bi-plus"></i> নতুন
+            </button>
+        </div>
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover" id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>আইডি</th>
+                            <th>নাম</th>
+                            <th>পিতা</th>
+                            <th>মোবাইল</th>
+                            <th>ব্যাচ</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>মোট</th>
+                            <th>প্রাপ্তি</th>
+                            <th>বাকি</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-3">কোনো ছাত্র নেই</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Page: Search -->
+    <div id="pageSearch" class="page">
+        <div class="form-section">
+            <h5>🔍 ছাত্র খুঁজুন</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <input type="text" id="searchId" class="form-control" placeholder="আইডি" oninput="performSearch()">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" id="searchName" class="form-control" placeholder="নাম" oninput="performSearch()">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" id="searchFather" class="form-control" placeholder="পিতার নাম" oninput="performSearch()">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" id="searchMobile" class="form-control" placeholder="মোবাইল" oninput="performSearch()">
+                </div>
+            </div>
+            <div id="searchResults" class="table-container">
+                <p class="text-muted text-center py-3">সার্চ করুন...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Page: Reports -->
+    <div id="pageReports" class="page">
+        <div class="form-section">
+            <h5>📄 রিপোর্টসমূহ</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6>👤 ইনডিভিজুয়াল লেজার</h6>
+                            <p class="text-muted small">নির্দিষ্ট ছাত্রের সম্পূর্ণ পেমেন্ট লেজার</p>
+                            <select id="ledgerStudent" class="form-select mb-2">
+                                <option value="">ছাত্র নির্বাচন করুন</option>
+                            </select>
+                            <button class="btn btn-primary-custom btn-sm" onclick="showLedger()">
+                                <i class="bi bi-eye"></i> দেখুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6>📊 ছাত্র সামারি রিপোর্ট</h6>
+                            <p class="text-muted small">সকল ছাত্রের সারসংক্ষেপ রিপোর্ট</p>
+                            <button class="btn btn-primary-custom btn-sm" onclick="generateSummaryReport()">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> জেনারেট করুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="reportContent" class="mt-3"></div>
+        </div>
+    </div>
+    
+    <!-- Page: Accounts -->
+    <div id="pageAccounts" class="page">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="label">মোট ফি</div>
+                    <div class="number" id="accTotalFees">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card border-left-success">
+                    <div class="label">মোট প্রাপ্তি</div>
+                    <div class="number text-success" id="accTotalReceived">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card border-left-danger">
+                    <div class="label">মোট বাকি</div>
+                    <div class="number text-danger" id="accTotalDue">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card border-left-warning">
+                    <div class="label">নেট প্রাপ্য</div>
+                    <div class="number text-warning" id="accNetReceivable">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h5>📈 কালেকশন চার্ট</h5>
+            <canvas id="collectionChart" height="200"></canvas>
+        </div>
+        
+        <div class="form-section">
+            <h5>💰 পেমেন্ট হিস্টোরি</h5>
+            <div id="paymentHistory">
+                <p class="text-muted text-center py-3">কোনো পেমেন্ট নেই</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Page: Settings -->
+    <div id="pageSettings" class="page">
+        <div class="form-section">
+            <h5>⚙️ সেটিংস</h5>
+            
+            <!-- Firebase Configuration -->
+            <div class="alert alert-info">
+                <h6><i class="bi bi-cloud"></i> Firebase Configuration</h6>
+                <p class="small">Firebase ব্যবহার করতে নিচের ফিল্ডগুলো পূরণ করুন।</p>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <input type="text" id="firebaseApiKey" class="form-control form-control-sm" placeholder="API Key">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" id="firebaseProjectId" class="form-control form-control-sm" placeholder="Project ID">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" id="firebaseAppId" class="form-control form-control-sm" placeholder="App ID">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" id="firebaseAuthDomain" class="form-control form-control-sm" placeholder="Auth Domain">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-sm mt-2" onclick="connectFirebase()">
+                    <i class="bi bi-cloud-upload"></i> Firebase সংযুক্ত করুন
+                </button>
+                <button class="btn btn-danger btn-sm mt-2" onclick="disconnectFirebase()">
+                    <i class="bi bi-cloud-slash"></i> সংযোগ বিচ্ছিন্ন করুন
+                </button>
+            </div>
+            
+            <hr>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">স্কুলের নাম</label>
+                    <input type="text" id="schoolName" class="form-control" value="মাই স্কুল">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">লোগো URL</label>
+                    <input type="text" id="schoolLogo" class="form-control" value="">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ঠিকানা</label>
+                    <input type="text" id="schoolAddress" class="form-control" value="ঢাকা, বাংলাদেশ">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">ফোন</label>
+                    <input type="text" id="schoolPhone" class="form-control" value="০১৭XXXXXXXX">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">স্বাক্ষর</label>
+                    <input type="text" id="authorizedSignature" class="form-control" value="প্রধান শিক্ষক">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">থিম</label>
+                    <select id="themeSelect" class="form-select" onchange="toggleTheme()">
+                        <option value="light">হালকা</option>
+                        <option value="dark">অন্ধকার</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-success" onclick="exportData()">
+                    <i class="bi bi-download"></i> ডেটা ব্যাকআপ
+                </button>
+                <button class="btn btn-warning" onclick="document.getElementById('restoreInput').click()">
+                    <i class="bi bi-upload"></i> ডেটা রিস্টোর
+                </button>
+                <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="importData(event)">
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    <i class="bi bi-trash"></i> সব ডেটা মুছুন
+                </button>
+                <button class="btn btn-info" onclick="syncWithFirebase()">
+                    <i class="bi bi-arrow-repeat"></i> Firebase এর সাথে সিঙ্ক
+                </button>
+                <button class="btn btn-warning" onclick="loadDemoData()">
+                    <i class="bi bi-database"></i> ডেমো ডেটা লোড করুন
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="navigateTo('home')">
+            <i class="bi bi-house"></i>
+            <span>হোম</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('studentList')">
+            <i class="bi bi-people"></i>
+            <span>ছাত্র</span>
+            <span class="badge-nav" id="studentBadge">0</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('accounts')">
+            <i class="bi bi-wallet2"></i>
+            <span>অ্যাকাউন্টস</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('reports')">
+            <i class="bi bi-file-text"></i>
+            <span>রিপোর্ট</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('settings')">
+            <i class="bi bi-gear"></i>
+            <span>সেটিংস</span>
+        </button>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+// ==================== FIREBASE CONFIG (Optional) ====================
+const firebaseConfig = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+};
+
+let firebaseConnected = false;
+let firebaseApp = null;
+let firestore = null;
+
+// ==================== DATABASE (IndexedDB) ====================
+class StudentDB {
+    constructor() {
+        this.dbName = 'StudentDB';
+        this.dbVersion = 1;
+        this.db = null;
+    }
+    
+    async open() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(this.dbName, this.dbVersion);
+            
+            request.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('students')) {
+                    db.createObjectStore('students', { keyPath: 'id' });
+                }
+                if (!db.objectStoreNames.contains('payments')) {
+                    db.createObjectStore('payments', { keyPath: 'id', autoIncrement: true });
+                }
+            };
+            
+            request.onsuccess = (e) => {
+                this.db = e.target.result;
+                resolve(this.db);
+            };
+            
+            request.onerror = (e) => {
+                reject(e.target.error);
+            };
+        });
+    }
+    
+    async getAllStudents() {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('students', 'readonly');
+            const store = tx.objectStore('students');
+            const request = store.getAll();
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async getStudent(id) {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('students', 'readonly');
+            const store = tx.objectStore('students');
+            const request = store.get(id);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async saveStudent(student) {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('students', 'readwrite');
+            const store = tx.objectStore('students');
+            const request = store.put(student);
+            request.onsuccess = () => resolve(student);
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async deleteStudent(id) {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('students', 'readwrite');
+            const store = tx.objectStore('students');
+            const request = store.delete(id);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async savePayment(payment) {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('payments', 'readwrite');
+            const store = tx.objectStore('payments');
+            const request = store.add(payment);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async getAllPayments() {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('payments', 'readonly');
+            const store = tx.objectStore('payments');
+            const request = store.getAll();
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async getPaymentsByStudent(studentId) {
+        const all = await this.getAllPayments();
+        return all.filter(p => p.studentId === studentId);
+    }
+    
+    async clearAllStudents() {
+        const students = await this.getAllStudents();
+        for (const s of students) {
+            await this.deleteStudent(s.id);
+        }
+    }
+    
+    async clearAllPayments() {
+        const payments = await this.getAllPayments();
+        for (const p of payments) {
+            await this.deletePayment(p.id);
+        }
+    }
+    
+    async deletePayment(id) {
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction('payments', 'readwrite');
+            const store = tx.objectStore('payments');
+            const request = store.delete(id);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+}
+
+// ==================== APP STATE ====================
+let db = new StudentDB();
+let students = [];
+let payments = [];
+let monthlyChart = null;
+let collectionChart = null;
+let editingStudentId = null;
+let selectedStudentForPayment = null;
+
+// ==================== DEMO DATA ====================
+const demoStudents = [
+    {
+        id: 'STU2025S001',
+        name: 'Shihab Ahmed',
+        father: 'Md. Karim Ahmed',
+        mother: 'Rokeya Begum',
+        mobile: '01710000001',
+        altNumber: '01810000001',
+        address: 'Mirpur, Dhaka-1216',
+        email: 'shihab@email.com',
+        nid: '1234567890',
+        photo: 'https://ui-avatars.com/api/?name=Shihab+Ahmed&size=128&background=4f46e5&color=fff',
+        entryDate: '2025-01-01',
+        admissionDate: '2025-01-15',
+        session: '২০২৫-২৬',
+        purpose: 'Visa Processing',
+        batchNo: 'BATCH-2025-01',
+        senseiName: 'Mr. Kamal',
+        certification: 'N/A',
+        currentStatus: 'Processing',
+        finalStatus: 'In Progress',
+        admissionFee: 50000,
+        fileFee: 30000,
+        visaFee: 100000,
+        taxFee: 20000,
+        bankFee: 15000,
+        bookSale: 5000,
+        additionalFee: 10000,
+        totalFees: 230000,
+        received: 50000,
+        due: 180000,
+        netReceivable: 50000,
+        narration: 'Initial admission payment',
+        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+        id: 'STU2025S002',
+        name: 'Bappy Hasan',
+        father: 'Md. Shahidul Islam',
+        mother: 'Salma Begum',
+        mobile: '01710000002',
+        altNumber: '01810000002',
+        address: 'Dhanmondi, Dhaka-1205',
+        email: 'bappy@email.com',
+        nid: '2345678901',
+        photo: 'https://ui-avatars.com/api/?name=Bappy+Hasan&size=128&background=10b981&color=fff',
+        entryDate: '2025-01-05',
+        admissionDate: '2025-01-20',
+        session: '২০২৫-২৬',
+        purpose: 'Student Visa',
+        batchNo: 'BATCH-2025-02',
+        senseiName: 'Mr. Rafiq',
+        certification: 'IELTS 7.0',
+        currentStatus: 'Completed',
+        finalStatus: 'Completed',
+        admissionFee: 45000,
+        fileFee: 25000,
+        visaFee: 95000,
+        taxFee: 15000,
+        bankFee: 12000,
+        bookSale: 4000,
+        additionalFee: 8000,
+        totalFees: 204000,
+        received: 204000,
+        due: 0,
+        netReceivable: 204000,
+        narration: 'Full payment completed',
+        createdAt: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+        id: 'STU2025S003',
+        name: 'Meraz Hossain',
+        father: 'Md. Manik Hossain',
+        mother: 'Runa Akter',
+        mobile: '01710000003',
+        altNumber: '01810000003',
+        address: 'Uttara, Dhaka-1230',
+        email: 'meraz@email.com',
+        nid: '3456789012',
+        photo: 'https://ui-avatars.com/api/?name=Meraz+Hossain&size=128&background=f59e0b&color=fff',
+        entryDate: '2025-01-10',
+        admissionDate: '2025-01-25',
+        session: '২০২৫-২৬',
+        purpose: 'Work Permit',
+        batchNo: 'BATCH-2025-03',
+        senseiName: 'Mr. Shahid',
+        certification: 'N/A',
+        currentStatus: 'Processing',
+        finalStatus: 'In Progress',
+        admissionFee: 40000,
+        fileFee: 20000,
+        visaFee: 80000,
+        taxFee: 12000,
+        bankFee: 10000,
+        bookSale: 3000,
+        additionalFee: 5000,
+        totalFees: 170000,
+        received: 70000,
+        due: 100000,
+        netReceivable: 70000,
+        narration: 'Partially paid - 1st installment',
+        createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+        id: 'STU2025S004',
+        name: 'Sakib Rahman',
+        father: 'Md. Kamal Rahman',
+        mother: 'Nasrin Begum',
+        mobile: '01710000004',
+        altNumber: '01810000004',
+        address: 'Gulshan, Dhaka-1212',
+        email: 'sakib@email.com',
+        nid: '4567890123',
+        photo: 'https://ui-avatars.com/api/?name=Sakib+Rahman&size=128&background=ef4444&color=fff',
+        entryDate: '2025-01-15',
+        admissionDate: '2025-02-01',
+        session: '২০২৫-২৬',
+        purpose: 'Tourist Visa',
+        batchNo: 'BATCH-2025-04',
+        senseiName: 'Mr. Hasan',
+        certification: 'N/A',
+        currentStatus: 'Drop Out',
+        finalStatus: 'Dropped',
+        admissionFee: 35000,
+        fileFee: 15000,
+        visaFee: 70000,
+        taxFee: 10000,
+        bankFee: 8000,
+        bookSale: 2000,
+        additionalFee: 5000,
+        totalFees: 145000,
+        received: 35000,
+        due: 110000,
+        netReceivable: 35000,
+        narration: 'Student dropped out after 1st payment',
+        createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+        id: 'STU2025S005',
+        name: 'Sneha Akter',
+        father: 'Md. Shahjahan',
+        mother: 'Feroza Begum',
+        mobile: '01710000005',
+        altNumber: '01810000005',
+        address: 'Banani, Dhaka-1213',
+        email: 'sneha@email.com',
+        nid: '5678901234',
+        photo: 'https://ui-avatars.com/api/?name=Sneha+Akter&size=128&background=8b5cf6&color=fff',
+        entryDate: '2025-01-20',
+        admissionDate: '2025-02-05',
+        session: '২০২৫-২৬',
+        purpose: 'Study Visa',
+        batchNo: 'BATCH-2025-05',
+        senseiName: 'Mr. Karim',
+        certification: 'IELTS 6.5',
+        currentStatus: 'Completed',
+        finalStatus: 'Completed',
+        admissionFee: 55000,
+        fileFee: 35000,
+        visaFee: 120000,
+        taxFee: 25000,
+        bankFee: 18000,
+        bookSale: 6000,
+        additionalFee: 12000,
+        totalFees: 271000,
+        received: 200000,
+        due: 71000,
+        netReceivable: 200000,
+        narration: 'Mostly paid, 71,000 due',
+        createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+    }
+];
+
+const demoPayments = [
+    // Shihab's payments
+    {
+        studentId: 'STU2025S001',
+        studentName: 'Shihab Ahmed',
+        amount: 50000,
+        due: 180000,
+        date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: 'Admission Payment',
+        note: 'Initial payment'
+    },
+    // Bappy's payments (full)
+    {
+        studentId: 'STU2025S002',
+        studentName: 'Bappy Hasan',
+        amount: 100000,
+        due: 104000,
+        date: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: '1st Installment',
+        note: 'Payment for admission'
+    },
+    {
+        studentId: 'STU2025S002',
+        studentName: 'Bappy Hasan',
+        amount: 104000,
+        due: 0,
+        date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: 'Final Payment',
+        note: 'Full payment completed'
+    },
+    // Meraz's payments
+    {
+        studentId: 'STU2025S003',
+        studentName: 'Meraz Hossain',
+        amount: 70000,
+        due: 100000,
+        date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: '1st Installment',
+        note: 'Partially paid'
+    },
+    // Sakib's payments
+    {
+        studentId: 'STU2025S004',
+        studentName: 'Sakib Rahman',
+        amount: 35000,
+        due: 110000,
+        date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: 'Admission Fee',
+        note: 'Only payment before drop out'
+    },
+    // Sneha's payments
+    {
+        studentId: 'STU2025S005',
+        studentName: 'Sneha Akter',
+        amount: 100000,
+        due: 171000,
+        date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: '1st Installment',
+        note: 'Payment for admission and visa fee'
+    },
+    {
+        studentId: 'STU2025S005',
+        studentName: 'Sneha Akter',
+        amount: 100000,
+        due: 71000,
+        date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+        purpose: '2nd Installment',
+        note: 'Second payment'
+    }
+];
+
+// ==================== LOAD DEMO DATA ====================
+async function loadDemoData() {
+    if (!confirm('ডেমো ডেটা লোড করলে আগের সকল ডেটা মুছে যাবে। আপনি কি নিশ্চিত?')) {
+        return;
+    }
+    
+    try {
+        showToast('📚', 'ডেমো ডেটা লোড হচ্ছে...');
+        
+        // Clear existing data
+        await db.clearAllStudents();
+        await db.clearAllPayments();
+        
+        // Load demo students
+        for (const s of demoStudents) {
+            await db.saveStudent(s);
+        }
+        
+        // Load demo payments
+        for (const p of demoPayments) {
+            await db.savePayment(p);
+        }
+        
+        await loadData();
+        updateDashboard();
+        updateStudentList();
+        initCharts();
+        populateLedgerSelect();
+        updateAccountsPage();
+        
+        showToast('✅', '৫ জন ছাত্রের ডেমো ডেটা লোড হয়েছে!');
+        
+    } catch (err) {
+        console.error('Demo data load error:', err);
+        showToast('❌', 'ডেমো ডেটা লোড করতে সমস্যা: ' + err.message);
+    }
+}
+
+// ==================== INIT ====================
+async function initApp() {
+    await db.open();
+    
+    // Load existing data
+    await loadData();
+    
+    // If no students, load demo data automatically
+    if (students.length === 0) {
+        await loadDemoData();
+    }
+    
+    updateDashboard();
+    updateStudentList();
+    initCharts();
+    setupGlobalSearch();
+    populateLedgerSelect();
+    updateAccountsPage();
+    
+    document.getElementById('entryDate').valueAsDate = new Date();
+    document.getElementById('admissionDate').valueAsDate = new Date();
+    suggestStudentId();
+}
+
+function suggestStudentId() {
+    const date = new Date();
+    const year = date.getFullYear().toString().slice(-2);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const count = students.length + 1;
+    const id = `STU${year}${month}${day}${String(count).padStart(3, '0')}`;
+    document.getElementById('studentId').placeholder = `সাজেস্টেড: ${id}`;
+}
+
+async function loadData() {
+    students = await db.getAllStudents();
+    payments = await db.getAllPayments();
+    document.getElementById('studentBadge').textContent = students.length;
+}
+
+// ==================== LOGIN ====================
+function handleLogin() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    if (username === 'mkshihab' && password === '076') {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'block';
+        initApp();
+        showToast('✅', 'লগইন সফল!');
+    } else {
+        showToast('❌', 'ভুল ইউজারনেম বা পাসওয়ার্ড!');
+    }
+}
+
+function handleLogout() {
+    if (confirm('লগআউট করতে চান?')) {
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('appContainer').style.display = 'none';
+    }
+}
+
+// ==================== NAVIGATION ====================
+function navigateTo(page) {
+    const pages = document.querySelectorAll('.page');
+    pages.forEach(p => p.classList.remove('active'));
+    
+    const navItems = document.querySelectorAll('.bottom-nav .nav-item');
+    navItems.forEach(n => n.classList.remove('active'));
+    
+    const pageMap = {
+        'home': { page: 'pageHome', nav: 0 },
+        'addStudent': { page: 'pageAddStudent', nav: -1 },
+        'studentList': { page: 'pageStudentList', nav: 1 },
+        'search': { page: 'pageSearch', nav: -1 },
+        'reports': { page: 'pageReports', nav: 3 },
+        'accounts': { page: 'pageAccounts', nav: 2 },
+        'settings': { page: 'pageSettings', nav: 4 }
+    };
+    
+    const target = pageMap[page];
+    if (target) {
+        document.getElementById(target.page).classList.add('active');
+        if (target.nav >= 0) {
+            document.querySelectorAll('.bottom-nav .nav-item')[target.nav].classList.add('active');
+        }
+    }
+    
+    if (page === 'studentList') updateStudentList();
+    if (page === 'accounts') updateAccountsPage();
+    if (page === 'reports') populateLedgerSelect();
+    if (page === 'addStudent') suggestStudentId();
+}
+
+// ==================== CALCULATE FEES ====================
+function calculateTotal() {
+    const fees = [
+        'admissionFee', 'fileFee', 'visaFee', 'taxFee', 
+        'bankFee', 'bookSale', 'additionalFee'
+    ];
+    let total = 0;
+    fees.forEach(id => {
+        const val = parseFloat(document.getElementById(id).value) || 0;
+        total += val;
+    });
+    
+    const received = parseFloat(document.getElementById('receivedAmount').value) || 0;
+    const due = total - received;
+    const netReceivable = total - received;
+    
+    document.getElementById('totalFees').value = total.toFixed(2);
+    document.getElementById('dueAmount').value = due.toFixed(2);
+    document.getElementById('netReceivable').value = netReceivable.toFixed(2);
+}
+
+// ==================== SAVE STUDENT ====================
+async function saveStudent() {
+    const studentId = document.getElementById('studentId').value.trim();
+    const studentName = document.getElementById('studentName').value.trim();
+    
+    if (!studentId) {
+        showToast('⚠️', 'দয়া করে ছাত্র আইডি দিন!');
+        document.getElementById('studentId').focus();
+        return;
+    }
+    
+    if (!studentName) {
+        showToast('⚠️', 'দয়া করে ছাত্রের নাম দিন!');
+        document.getElementById('studentName').focus();
+        return;
+    }
+    
+    const existing = await db.getStudent(studentId);
+    if (existing && editingStudentId !== studentId) {
+        showToast('⚠️', `"${studentId}" এই আইডি ইতিমধ্যে আছে!`);
+        return;
+    }
+    
+    const student = {
+        id: studentId,
+        name: studentName,
+        father: document.getElementById('fatherName').value,
+        mother: document.getElementById('motherName').value,
+        mobile: document.getElementById('mobileNumber').value,
+        altNumber: document.getElementById('altNumber').value,
+        address: document.getElementById('address').value,
+        email: document.getElementById('email').value,
+        nid: document.getElementById('nid').value,
+        photo: document.getElementById('photoUrl').value,
+        entryDate: document.getElementById('entryDate').value,
+        admissionDate: document.getElementById('admissionDate').value,
+        session: document.getElementById('session').value,
+        purpose: document.getElementById('purpose').value,
+        batchNo: document.getElementById('batchNo').value,
+        senseiName: document.getElementById('senseiName').value,
+        certification: document.getElementById('certification').value,
+        currentStatus: document.getElementById('currentStatus').value,
+        finalStatus: document.getElementById('finalStatus').value,
+        admissionFee: parseFloat(document.getElementById('admissionFee').value) || 0,
+        fileFee: parseFloat(document.getElementById('fileFee').value) || 0,
+        visaFee: parseFloat(document.getElementById('visaFee').value) || 0,
+        taxFee: parseFloat(document.getElementById('taxFee').value) || 0,
+        bankFee: parseFloat(document.getElementById('bankFee').value) || 0,
+        bookSale: parseFloat(document.getElementById('bookSale').value) || 0,
+        additionalFee: parseFloat(document.getElementById('additionalFee').value) || 0,
+        totalFees: parseFloat(document.getElementById('totalFees').value) || 0,
+        received: parseFloat(document.getElementById('receivedAmount').value) || 0,
+        due: parseFloat(document.getElementById('dueAmount').value) || 0,
+        netReceivable: parseFloat(document.getElementById('netReceivable').value) || 0,
+        narration: document.getElementById('narration').value,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+    
+    try {
+        await db.saveStudent(student);
+        
+        if (!existing && student.received > 0) {
+            await db.savePayment({
+                studentId: student.id,
+                studentName: student.name,
+                amount: student.received,
+                due: student.due,
+                date: new Date().toISOString(),
+                purpose: 'Admission Payment',
+                note: student.narration || 'Initial Payment'
+            });
+        }
+        
+        if (firebaseConnected && firestore) {
+            try {
+                await firestore.collection('students').doc(student.id).set(student);
+                showToast('☁️', 'Firebase এ সেভ করা হয়েছে!');
+            } catch (e) {
+                console.error('Firebase save error:', e);
+            }
+        }
+        
+        showToast('✅', existing ? 'ছাত্র তথ্য আপডেট করা হয়েছে!' : 'ছাত্র যুক্ত করা হয়েছে!');
+        
+        await loadData();
+        updateDashboard();
+        updateStudentList();
+        populateLedgerSelect();
+        clearStudentForm();
+        suggestStudentId();
+        navigateTo('studentList');
+        
+    } catch (err) {
+        showToast('❌', 'সংরক্ষণ করতে সমস্যা হয়েছে: ' + err.message);
+    }
+}
+
+// ==================== CLEAR FORM ====================
+function clearStudentForm() {
+    document.querySelectorAll('#pageAddStudent input, #pageAddStudent textarea, #pageAddStudent select').forEach(el => {
+        if (el.type !== 'button' && el.type !== 'submit') {
+            el.value = '';
+        }
+    });
+    document.getElementById('receivedAmount').value = '0';
+    document.getElementById('entryDate').valueAsDate = new Date();
+    document.getElementById('admissionDate').valueAsDate = new Date();
+    document.getElementById('currentStatus').value = 'Processing';
+    calculateTotal();
+    editingStudentId = null;
+    suggestStudentId();
+}
+
+// ==================== UPDATE STUDENT LIST ====================
+async function updateStudentList() {
+    const tbody = document.getElementById('studentTableBody');
+    const students = await db.getAllStudents();
+    
+    if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">কোনো ছাত্র নেই</td></tr>`;
+        return;
+    }
+    
+    tbody.innerHTML = students.map(s => `
+        <tr>
+            <td><strong>${s.id}</strong></td>
+            <td>${s.name}</td>
+            <td>${s.father || '-'}</td>
+            <td>${s.mobile || '-'}</td>
+            <td>${s.batchNo || '-'}</td>
+            <td><span class="badge ${s.currentStatus === 'Completed' ? 'bg-success' : s.currentStatus === 'Drop Out' ? 'bg-danger' : 'bg-warning'}">${s.currentStatus}</span></td>
+            <td>${(s.totalFees || 0).toFixed(2)}</td>
+            <td>${(s.received || 0).toFixed(2)}</td>
+            <td>${(s.due || 0).toFixed(2)}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="editStudent('${s.id}')"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent('${s.id}')"><i class="bi bi-trash"></i></button>
+                <button class="btn btn-sm btn-outline-success" onclick="viewStudent('${s.id}')"><i class="bi bi-eye"></i></button>
+                <button class="btn btn-sm btn-outline-info" onclick="addPayment('${s.id}')"><i class="bi bi-coin"></i></button>
+            </td>
+        </tr>
+    `).join('');
+    
+    document.getElementById('studentBadge').textContent = students.length;
+}
+
+// ==================== EDIT STUDENT ====================
+async function editStudent(id) {
+    const student = await db.getStudent(id);
+    if (!student) return;
+    
+    navigateTo('addStudent');
+    document.getElementById('studentId').value = student.id;
+    document.getElementById('studentName').value = student.name || '';
+    document.getElementById('fatherName').value = student.father || '';
+    document.getElementById('motherName').value = student.mother || '';
+    document.getElementById('mobileNumber').value = student.mobile || '';
+    document.getElementById('altNumber').value = student.altNumber || '';
+    document.getElementById('address').value = student.address || '';
+    document.getElementById('email').value = student.email || '';
+    document.getElementById('nid').value = student.nid || '';
+    document.getElementById('photoUrl').value = student.photo || '';
+    document.getElementById('entryDate').value = student.entryDate || '';
+    document.getElementById('admissionDate').value = student.admissionDate || '';
+    document.getElementById('session').value = student.session || '';
+    document.getElementById('purpose').value = student.purpose || '';
+    document.getElementById('batchNo').value = student.batchNo || '';
+    document.getElementById('senseiName').value = student.senseiName || '';
+    document.getElementById('certification').value = student.certification || '';
+    document.getElementById('currentStatus').value = student.currentStatus || 'Processing';
+    document.getElementById('finalStatus').value = student.finalStatus || '';
+    document.getElementById('admissionFee').value = student.admissionFee || 0;
+    document.getElementById('fileFee').value = student.fileFee || 0;
+    document.getElementById('visaFee').value = student.visaFee || 0;
+    document.getElementById('taxFee').value = student.taxFee || 0;
+    document.getElementById('bankFee').value = student.bankFee || 0;
+    document.getElementById('bookSale').value = student.bookSale || 0;
+    document.getElementById('additionalFee').value = student.additionalFee || 0;
+    document.getElementById('receivedAmount').value = student.received || 0;
+    document.getElementById('narration').value = student.narration || '';
+    calculateTotal();
+    editingStudentId = id;
+    showToast('✏️', 'ছাত্র তথ্য সম্পাদনা করুন');
+}
+
+// ==================== DELETE STUDENT ====================
+async function deleteStudent(id) {
+    if (!confirm(`"${id}" আইডি এর ছাত্রটি মুছে ফেলতে চান?`)) return;
+    
+    try {
+        await db.deleteStudent(id);
+        
+        if (firebaseConnected && firestore) {
+            try {
+                await firestore.collection('students').doc(id).delete();
+            } catch (e) {
+                console.error('Firebase delete error:', e);
+            }
+        }
+        
+        await loadData();
+        updateDashboard();
+        updateStudentList();
+        populateLedgerSelect();
+        showToast('🗑️', 'ছাত্র মুছে ফেলা হয়েছে');
+    } catch (err) {
+        showToast('❌', 'মুছতে সমস্যা হয়েছে: ' + err.message);
+    }
+}
+
+// ==================== VIEW STUDENT ====================
+async function viewStudent(id) {
+    const student = await db.getStudent(id);
+    if (!student) {
+        showToast('⚠️', 'ছাত্র খুঁজে পাওয়া যায়নি');
+        return;
+    }
+    
+    const studentPayments = await db.getPaymentsByStudent(id);
+    
+    let paymentHtml = '';
+    if (studentPayments.length > 0) {
+        paymentHtml = `
+            <table class="table table-sm">
+                <thead><tr><th>তারিখ</th><th>উদ্দেশ্য</th><th>প্রাপ্তি</th><th>বাকি</th></tr></thead>
+                <tbody>
+                    ${studentPayments.map(p => `
+                        <tr><td>${new Date(p.date).toLocaleDateString()}</td><td>${p.purpose || 'পেমেন্ট'}</td><td>${(p.amount || 0).toFixed(2)}</td><td>${(p.due || 0).toFixed(2)}</td></tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } else {
+        paymentHtml = '<p class="text-muted">কোনো পেমেন্ট নেই</p>';
+    }
+    
+    const html = `
+        <div class="modal fade" id="viewModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">👤 ছাত্র প্রোফাইল: ${student.name}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                ${student.photo ? `<img src="${student.photo}" class="student-photo mb-2">` : `<div class="student-photo bg-soft-primary d-flex align-items-center justify-content-center"><i class="bi bi-person fs-1 text-primary"></i></div>`}
+                                <h6>${student.id}</h6>
+                                <span class="badge bg-primary">${student.currentStatus}</span>
+                                <div class="mt-2">
+                                    <button class="btn btn-primary-custom btn-sm" onclick="addPayment('${student.id}')">
+                                        <i class="bi bi-plus-circle"></i> পেমেন্ট যোগ
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="col-6"><strong>নাম:</strong> ${student.name}</div>
+                                    <div class="col-6"><strong>পিতা:</strong> ${student.father || '-'}</div>
+                                    <div class="col-6"><strong>মাতা:</strong> ${student.mother || '-'}</div>
+                                    <div class="col-6"><strong>মোবাইল:</strong> ${student.mobile || '-'}</div>
+                                    <div class="col-6"><strong>ব্যাচ:</strong> ${student.batchNo || '-'}</div>
+                                    <div class="col-6"><strong>উদ্দেশ্য:</strong> ${student.purpose || '-'}</div>
+                                    <div class="col-6"><strong>মোট ফি:</strong> ${(student.totalFees || 0).toFixed(2)}</div>
+                                    <div class="col-6"><strong>প্রাপ্তি:</strong> ${(student.received || 0).toFixed(2)}</div>
+                                    <div class="col-6"><strong>বাকি:</strong> ${(student.due || 0).toFixed(2)}</div>
+                                    <div class="col-6"><strong>নেট প্রাপ্য:</strong> ${(student.netReceivable || 0).toFixed(2)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6>📋 পেমেন্ট লেজার</h6>
+                        ${paymentHtml}
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary-custom" onclick="window.print()"><i class="bi bi-printer"></i> প্রিন্ট</button>
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">বন্ধ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const oldModal = document.getElementById('viewModal');
+    if (oldModal) oldModal.remove();
+    
+    document.body.insertAdjacentHTML('beforeend', html);
+    const modal = new bootstrap.Modal(document.getElementById('viewModal'));
+    modal.show();
+}
+
+// ==================== ADD PAYMENT ====================
+async function addPayment(studentId) {
+    const student = await db.getStudent(studentId);
+    if (!student) {
+        showToast('⚠️', 'ছাত্র খুঁজে পাওয়া যায়নি');
+        return;
+    }
+    
+    selectedStudentForPayment = studentId;
+    
+    const html = `
+        <div class="modal fade" id="paymentModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">💰 পেমেন্ট যোগ করুন</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">ছাত্র</label>
+                            <input type="text" class="form-control" value="${student.name} (${student.id})" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">মোট ফি</label>
+                            <input type="text" class="form-control" value="${(student.totalFees || 0).toFixed(2)} টাকা" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">বর্তমান প্রাপ্তি</label>
+                            <input type="text" class="form-control" value="${(student.received || 0).toFixed(2)} টাকা" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">বর্তমান বাকি</label>
+                            <input type="text" class="form-control" value="${(student.due || 0).toFixed(2)} টাকা" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">পেমেন্টের পরিমাণ *</label>
+                            <input type="number" id="paymentAmount" class="form-control" placeholder="যেমন: 50000" min="1" step="1">
+                            <small class="text-muted">বাকি টাকার বেশি দিতে পারবেন না</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">উদ্দেশ্য</label>
+                            <input type="text" id="paymentPurpose" class="form-control" placeholder="যেমন: ১ম কিস্তি, ভিসা ফি, ইত্যাদি">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">তারিখ</label>
+                            <input type="datetime-local" id="paymentDate" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">নোট (ঐচ্ছিক)</label>
+                            <textarea id="paymentNote" class="form-control" rows="2" placeholder="বিস্তারিত"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
+                        <button class="btn btn-success" onclick="processPayment('${studentId}')">
+                            <i class="bi bi-check-circle"></i> পেমেন্ট সংরক্ষণ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const oldModal = document.getElementById('paymentModal');
+    if (oldModal) oldModal.remove();
+    
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.getElementById('paymentDate').value = new Date().toISOString().slice(0, 16);
+    const modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+    modal.show();
+}
+
+async function processPayment(studentId) {
+    const amount = parseFloat(document.getElementById('paymentAmount').value);
+    const purpose = document.getElementById('paymentPurpose').value || 'পেমেন্ট';
+    const date = document.getElementById('paymentDate').value || new Date().toISOString();
+    const note = document.getElementById('paymentNote').value || '';
+    
+    if (!amount || amount <= 0) {
+        showToast('⚠️', 'দয়া করে সঠিক পেমেন্ট পরিমাণ দিন');
+        return;
+    }
+    
+    const student = await db.getStudent(studentId);
+    if (!student) {
+        showToast('⚠️', 'ছাত্র খুঁজে পাওয়া যায়নি');
+        return;
+    }
+    
+    if (amount > student.due) {
+        showToast('⚠️', `বাকি টাকা (${student.due.toFixed(2)}) এর বেশি দিতে পারবেন না`);
+        return;
+    }
+    
+    try {
+        const newReceived = (student.received || 0) + amount;
+        const newDue = (student.totalFees || 0) - newReceived;
+        student.received = newReceived;
+        student.due = newDue;
+        student.netReceivable = newReceived;
+        student.updatedAt = new Date().toISOString();
+        
+        await db.saveStudent(student);
+        
+        await db.savePayment({
+            studentId: student.id,
+            studentName: student.name,
+            amount: amount,
+            due: newDue,
+            date: date,
+            purpose: purpose,
+            note: note
+        });
+        
+        if (firebaseConnected && firestore) {
+            try {
+                await firestore.collection('students').doc(student.id).set(student);
+                await firestore.collection('payments').add({
+                    studentId: student.id,
+                    studentName: student.name,
+                    amount: amount,
+                    due: newDue,
+                    date: date,
+                    purpose: purpose,
+                    note: note,
+                    createdAt: new Date().toISOString()
+                });
+            } catch (e) {
+                console.error('Firebase save error:', e);
+            }
+        }
+        
+        showToast('✅', `${amount.toFixed(2)} টাকা পেমেন্ট সংরক্ষণ করা হয়েছে!`);
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+        if (modal) modal.hide();
+        
+        await loadData();
+        updateDashboard();
+        updateStudentList();
+        populateLedgerSelect();
+        updateAccountsPage();
+        
+    } catch (err) {
+        showToast('❌', 'পেমেন্ট প্রসেস করতে সমস্যা: ' + err.message);
+    }
+}
+
+// ==================== DASHBOARD ====================
+function updateDashboard() {
+    const total = students.length;
+    const completed = students.filter(s => s.currentStatus === 'Completed').length;
+    const dropout = students.filter(s => s.currentStatus === 'Drop Out').length;
+    const processing = students.filter(s => s.currentStatus === 'Processing').length;
+    
+    let totalReceived = 0, totalDue = 0;
+    students.forEach(s => {
+        totalReceived += (s.received || 0);
+        totalDue += (s.due || 0);
+    });
+    
+    document.getElementById('totalStudents').textContent = total;
+    document.getElementById('totalReceived').textContent = totalReceived.toFixed(2);
+    document.getElementById('totalDue').textContent = totalDue.toFixed(2);
+    document.getElementById('processingCount').textContent = processing;
+    document.getElementById('completedCount').textContent = completed;
+    document.getElementById('dropoutCount').textContent = dropout;
+    
+    document.getElementById('accTotalFees').textContent = students.reduce((sum, s) => sum + (s.totalFees || 0), 0).toFixed(2);
+    document.getElementById('accTotalReceived').textContent = totalReceived.toFixed(2);
+    document.getElementById('accTotalDue').textContent = totalDue.toFixed(2);
+    document.getElementById('accNetReceivable').textContent = students.reduce((sum, s) => sum + (s.netReceivable || 0), 0).toFixed(2);
+}
+
+// ==================== CHARTS ====================
+function initCharts() {
+    const ctx1 = document.getElementById('monthlyChart').getContext('2d');
+    monthlyChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: ['জান', 'ফেব', 'মার', 'এপ্রি', 'মে', 'জুন', 'জুল', 'আগ', 'সেপ', 'অক্ট', 'নভ', 'ডিস'],
+            datasets: [{
+                label: 'মাসিক প্রাপ্তি',
+                data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                borderColor: '#4f46e5',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    const ctx2 = document.getElementById('collectionChart').getContext('2d');
+    collectionChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['প্রাপ্তি', 'বাকি'],
+            datasets: [{
+                data: [0, 0],
+                backgroundColor: ['#10b981', '#ef4444'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    updateCharts();
+}
+
+function updateCharts() {
+    const monthlyData = new Array(12).fill(0);
+    payments.forEach(p => {
+        const month = new Date(p.date).getMonth();
+        monthlyData[month] += (p.amount || 0);
+    });
+    
+    if (monthlyChart) {
+        monthlyChart.data.datasets[0].data = monthlyData;
+        monthlyChart.update();
+    }
+    
+    let totalReceived = 0, totalDue = 0;
+    students.forEach(s => {
+        totalReceived += (s.received || 0);
+        totalDue += (s.due || 0);
+    });
+    
+    if (collectionChart) {
+        collectionChart.data.datasets[0].data = [totalReceived, totalDue];
+        collectionChart.update();
+    }
+    
+    const activities = document.getElementById('recentActivities');
+    if (payments.length === 0) {
+        activities.innerHTML = '<p class="text-muted text-center py-3">কোনো কার্যক্রম নেই</p>';
+    } else {
+        const recent = payments.slice(-5).reverse();
+        activities.innerHTML = recent.map(p => `
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <div>
+                    <strong>${p.studentName}</strong> 
+                    <span class="text-success">+${(p.amount || 0).toFixed(2)}</span>
+                    <small class="text-muted d-block">${p.purpose || 'পেমেন্ট'}</small>
+                </div>
+                <small class="text-muted">${new Date(p.date).toLocaleDateString()}</small>
+            </div>
+        `).join('');
+    }
+}
+
+// ==================== SEARCH ====================
+function setupGlobalSearch() {
+    document.getElementById('globalSearch').addEventListener('input', function() {
+        const query = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#studentTableBody tr');
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    });
+}
+
+function performSearch() {
+    const id = document.getElementById('searchId').value.toLowerCase();
+    const name = document.getElementById('searchName').value.toLowerCase();
+    const father = document.getElementById('searchFather').value.toLowerCase();
+    const mobile = document.getElementById('searchMobile').value.toLowerCase();
+    
+    const results = students.filter(s => {
+        return (id ? s.id.toLowerCase().includes(id) : true) &&
+               (name ? s.name.toLowerCase().includes(name) : true) &&
+               (father ? (s.father || '').toLowerCase().includes(father) : true) &&
+               (mobile ? (s.mobile || '').includes(mobile) : true);
+    });
+    
+    const container = document.getElementById('searchResults');
+    if (results.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center py-3">কোনো ছাত্র পাওয়া যায়নি</p>';
+    } else {
+        container.innerHTML = `
+            <table class="table table-hover">
+                <thead><tr><th>আইডি</th><th>নাম</th><th>পিতা</th><th>মোবাইল</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+                <tbody>
+                    ${results.map(s => `
+                        <tr>
+                            <td>${s.id}</td>
+                            <td>${s.name}</td>
+                            <td>${s.father || '-'}</td>
+                            <td>${s.mobile || '-'}</td>
+                            <td><span class="badge ${s.currentStatus === 'Completed' ? 'bg-success' : s.currentStatus === 'Drop Out' ? 'bg-danger' : 'bg-warning'}">${s.currentStatus}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewStudent('${s.id}')"><i class="bi bi-eye"></i></button>
+                                <button class="btn btn-sm btn-outline-info" onclick="addPayment('${s.id}')"><i class="bi bi-coin"></i></button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+}
+
+// ==================== REPORTS ====================
+function populateLedgerSelect() {
+    const select = document.getElementById('ledgerStudent');
+    select.innerHTML = '<option value="">ছাত্র নির্বাচন করুন</option>';
+    students.forEach(s => {
+        select.innerHTML += `<option value="${s.id}">${s.name} (${s.id})</option>`;
+    });
+}
+
+async function showLedger() {
+    const id = document.getElementById('ledgerStudent').value;
+    if (!id) {
+        showToast('⚠️', 'দয়া করে একজন ছাত্র নির্বাচন করুন');
+        return;
+    }
+    
+    const student = await db.getStudent(id);
+    if (!student) {
+        showToast('⚠️', 'ছাত্র খুঁজে পাওয়া যায়নি');
+        return;
+    }
+    
+    const studentPayments = await db.getPaymentsByStudent(id);
+    
+    let tableRows = '';
+    let balance = 0;
+    studentPayments.forEach(p => {
+        balance += (p.amount || 0);
+        tableRows += `
+            <tr>
+                <td>${new Date(p.date).toLocaleDateString()}</td>
+                <td>${p.purpose || 'পেমেন্ট'}</td>
+                <td>${(p.amount || 0).toFixed(2)}</td>
+                <td>${(p.due || 0).toFixed(2)}</td>
+                <td>${balance.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+    
+    if (!tableRows) {
+        tableRows = `<tr><td colspan="5" class="text-center text-muted">কোনো পেমেন্ট নেই</td></tr>`;
+    }
+    
+    const content = `
+        <div class="form-section">
+            <h5>👤 ${student.name} - পেমেন্ট লেজার</h5>
+            <p><strong>আইডি:</strong> ${student.id} | <strong>মোবাইল:</strong> ${student.mobile || '-'}</p>
+            <p><strong>মোট ফি:</strong> ${(student.totalFees || 0).toFixed(2)} | 
+               <strong>প্রাপ্তি:</strong> ${(student.received || 0).toFixed(2)} | 
+               <strong>বাকি:</strong> ${(student.due || 0).toFixed(2)}</p>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead><tr><th>তারিখ</th><th>উদ্দেশ্য</th><th>প্রাপ্তি</th><th>বাকি</th><th>ব্যালেন্স</th></tr></thead>
+                    <tbody>${tableRows}</tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2">সর্বমোট</td>
+                            <td>${studentPayments.reduce((sum, p) => sum + (p.amount || 0), 0).toFixed(2)}</td>
+                            <td>${(student.due || 0).toFixed(2)}</td>
+                            <td>${(student.received || 0).toFixed(2)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <button class="btn btn-primary-custom btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> প্রিন্ট</button>
+        </div>
+    `;
+    
+    document.getElementById('reportContent').innerHTML = content;
+}
+
+function generateSummaryReport() {
+    if (students.length === 0) {
+        showToast('⚠️', 'কোনো ছাত্র নেই');
+        return;
+    }
+    
+    let rows = students.map(s => `
+        <tr>
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.father || '-'}</td>
+            <td>${s.mobile || '-'}</td>
+            <td>${s.batchNo || '-'}</td>
+            <td>${s.purpose || '-'}</td>
+            <td>${s.entryDate || '-'}</td>
+            <td>${s.admissionDate || '-'}</td>
+            <td>${(s.totalFees || 0).toFixed(2)}</td>
+            <td>${(s.received || 0).toFixed(2)}</td>
+            <td>${(s.due || 0).toFixed(2)}</td>
+            <td>${(s.netReceivable || 0).toFixed(2)}</td>
+            <td><span class="badge ${s.currentStatus === 'Completed' ? 'bg-success' : s.currentStatus === 'Drop Out' ? 'bg-danger' : 'bg-warning'}">${s.currentStatus}</span></td>
+        </tr>
+    `).join('');
+    
+    const content = `
+        <div class="form-section">
+            <h5>📊 ছাত্র সামারি রিপোর্ট</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead><tr>
+                        <th>আইডি</th><th>নাম</th><th>পিতা</th><th>মোবাইল</th><th>ব্যাচ</th>
+                        <th>উদ্দেশ্য</th><th>এন্ট্রি</th><th>ভর্তি</th>
+                        <th>মোট</th><th>প্রাপ্তি</th><th>বাকি</th><th>নেট</th><th>স্ট্যাটাস</th>
+                    </tr></thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="8">সর্বমোট</td>
+                            <td>${students.reduce((sum, s) => sum + (s.totalFees || 0), 0).toFixed(2)}</td>
+                            <td>${students.reduce((sum, s) => sum + (s.received || 0), 0).toFixed(2)}</td>
+                            <td>${students.reduce((sum, s) => sum + (s.due || 0), 0).toFixed(2)}</td>
+                            <td>${students.reduce((sum, s) => sum + (s.netReceivable || 0), 0).toFixed(2)}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <button class="btn btn-primary-custom btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> প্রিন্ট</button>
+            <button class="btn btn-success btn-sm" onclick="exportExcel()"><i class="bi bi-file-excel"></i> এক্সেল</button>
+        </div>
+    `;
+    
+    document.getElementById('reportContent').innerHTML = content;
+}
+
+// ==================== ACCOUNTS ====================
+async function updateAccountsPage() {
+    const history = document.getElementById('paymentHistory');
+    const allPayments = await db.getAllPayments();
+    
+    if (allPayments.length === 0) {
+        history.innerHTML = '<p class="text-muted text-center py-3">কোনো পেমেন্ট নেই</p>';
+        return;
+    }
+    
+    history.innerHTML = `
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>তারিখ</th><th>ছাত্র</th><th>উদ্দেশ্য</th><th>প্রাপ্তি</th><th>বাকি</th></tr></thead>
+                <tbody>
+                    ${allPayments.slice(-10).reverse().map(p => `
+                        <tr>
+                            <td>${new Date(p.date).toLocaleDateString()}</td>
+                            <td>${p.studentName}</td>
+                            <td>${p.purpose || 'পেমেন্ট'}</td>
+                            <td class="text-success">${(p.amount || 0).toFixed(2)}</td>
+                            <td class="text-danger">${(p.due || 0).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    updateCharts();
+    updateDashboard();
+}
+
+// ==================== FIREBASE FUNCTIONS ====================
+async function connectFirebase() {
+    try {
+        if (typeof firebase === 'undefined') {
+            showToast('⚠️', 'Firebase SDK লোড হয়নি। ইন্টারনেট চেক করুন।');
+            return;
+        }
+        
+        const apiKey = document.getElementById('firebaseApiKey').value.trim();
+        const projectId = document.getElementById('firebaseProjectId').value.trim();
+        const appId = document.getElementById('firebaseAppId').value.trim();
+        const authDomain = document.getElementById('firebaseAuthDomain').value.trim();
+        
+        if (!apiKey || !projectId || !appId) {
+            showToast('⚠️', 'দয়া করে API Key, Project ID এবং App ID দিন');
+            return;
+        }
+        
+        const config = {
+            apiKey: apiKey,
+            authDomain: authDomain || `${projectId}.firebaseapp.com`,
+            projectId: projectId,
+            storageBucket: `${projectId}.appspot.com`,
+            messagingSenderId: appId.split(':')[1] || '123456789',
+            appId: appId
+        };
+        
+        if (!firebase.apps.length) {
+            firebaseApp = firebase.initializeApp(config);
+        } else {
+            firebaseApp = firebase.app();
+        }
+        
+        firestore = firebase.firestore();
+        
+        await firestore.collection('students').limit(1).get();
+        
+        firebaseConnected = true;
+        document.getElementById('firebaseStatus').className = 'firebase-status connected';
+        document.getElementById('firebaseStatus').innerHTML = '<i class="bi bi-cloud-check"></i> অনলাইন';
+        
+        showToast('✅', 'Firebase সংযুক্ত হয়েছে!');
+        await syncWithFirebase();
+        
+    } catch (err) {
+        console.error('Firebase connection error:', err);
+        showToast('❌', 'Firebase সংযোগ ব্যর্থ: ' + err.message);
+        firebaseConnected = false;
+        document.getElementById('firebaseStatus').className = 'firebase-status disconnected';
+        document.getElementById('firebaseStatus').innerHTML = '<i class="bi bi-cloud-slash"></i> অফলাইন';
+    }
+}
+
+function disconnectFirebase() {
+    firebaseConnected = false;
+    document.getElementById('firebaseStatus').className = 'firebase-status disconnected';
+    document.getElementById('firebaseStatus').innerHTML = '<i class="bi bi-cloud-slash"></i> অফলাইন';
+    showToast('🔌', 'Firebase সংযোগ বিচ্ছিন্ন করা হয়েছে');
+}
+
+async function syncWithFirebase() {
+    if (!firebaseConnected || !firestore) {
+        showToast('⚠️', 'প্রথমে Firebase সংযুক্ত করুন');
+        return;
+    }
+    
+    showToast('🔄', 'সিঙ্ক শুরু হচ্ছে...');
+    
+    try {
+        const snapshot = await firestore.collection('students').get();
+        const firebaseStudents = [];
+        snapshot.forEach(doc => {
+            firebaseStudents.push({ id: doc.id, ...doc.data() });
+        });
+        
+        const localStudents = await db.getAllStudents();
+        
+        for (const fs of firebaseStudents) {
+            const local = await db.getStudent(fs.id);
+            if (!local) {
+                await db.saveStudent(fs);
+            } else if (fs.updatedAt > local.updatedAt) {
+                await db.saveStudent(fs);
+            }
+        }
+        
+        for (const ls of localStudents) {
+            const fsDoc = await firestore.collection('students').doc(ls.id).get();
+            if (!fsDoc.exists) {
+                await firestore.collection('students').doc(ls.id).set(ls);
+            } else if (ls.updatedAt > fsDoc.data().updatedAt) {
+                await firestore.collection('students').doc(ls.id).set(ls);
+            }
+        }
+        
+        await loadData();
+        updateDashboard();
+        updateStudentList();
+        populateLedgerSelect();
+        updateAccountsPage();
+        
+        showToast('✅', 'সিঙ্ক সম্পূর্ণ!');
+    } catch (err) {
+        console.error('Sync error:', err);
+        showToast('❌', 'সিঙ্ক ব্যর্থ: ' + err.message);
+    }
+}
+
+// ==================== EXPORT / IMPORT ====================
+function exportData() {
+    const data = { students, payments, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅', 'ডেটা ব্যাকআপ করা হয়েছে');
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (!data.students || !data.payments) {
+                showToast('⚠️', 'ভুল ফাইল ফরম্যাট');
+                return;
+            }
+            
+            if (!confirm(`সকল ডেটা মুছে ${data.students.length} জন ছাত্র এবং ${data.payments.length} টি পেমেন্ট রিস্টোর করতে চান?`)) return;
+            
+            await db.clearAllStudents();
+            await db.clearAllPayments();
+            
+            for (const s of data.students) {
+                await db.saveStudent(s);
+            }
+            
+            for (const p of data.payments) {
+                await db.savePayment(p);
+            }
+            
+            await loadData();
+            updateDashboard();
+            updateStudentList();
+            populateLedgerSelect();
+            updateAccountsPage();
+            showToast('✅', 'ডেটা রিস্টোর সম্পন্ন!');
+        } catch (err) {
+            showToast('❌', 'রিস্টোর করতে সমস্যা হয়েছে');
+            console.error(err);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+async function clearAllData() {
+    if (!confirm('সকল ডেটা মুছে ফেলতে চান? এটা পুনরুদ্ধার করা যাবে না!')) return;
+    if (!confirm('আপনি কি নিশ্চিত? ডেটা মুছে যাবে!')) return;
+    
+    await db.clearAllStudents();
+    await db.clearAllPayments();
+    
+    if (firebaseConnected && firestore) {
+        try {
+            const snapshot = await firestore.collection('students').get();
+            snapshot.forEach(async (doc) => {
+                await firestore.collection('students').doc(doc.id).delete();
+            });
+        } catch (e) {
+            console.error('Firebase clear error:', e);
+        }
+    }
+    
+    await loadData();
+    updateDashboard();
+    updateStudentList();
+    populateLedgerSelect();
+    updateAccountsPage();
+    showToast('🗑️', 'সকল ডেটা মুছে ফেলা হয়েছে');
+}
+
+// ==================== THEME ====================
+function toggleTheme() {
+    const theme = document.getElementById('themeSelect').value;
+    if (theme === 'dark') {
+        document.body.style.background = '#0f172a';
+        document.body.style.color = '#f1f5f9';
+        document.querySelectorAll('.form-section, .stat-card, .quick-btn, .top-bar, .table-container, .card, .login-card').forEach(el => {
+            el.style.background = '#1e293b';
+            el.style.color = '#f1f5f9';
+            el.style.borderColor = '#334155';
+        });
+        document.querySelectorAll('.form-control, .form-select').forEach(el => {
+            el.style.background = '#0f172a';
+            el.style.color = '#f1f5f9';
+            el.style.borderColor = '#334155';
+        });
+        document.querySelector('.bottom-nav').style.background = '#1e293b';
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+            el.style.color = '#94a3b8';
+        });
+    } else {
+        document.body.style.background = '#f1f5f9';
+        document.body.style.color = '#1e293b';
+        document.querySelectorAll('.form-section, .stat-card, .quick-btn, .top-bar, .table-container, .card, .login-card').forEach(el => {
+            el.style.background = 'white';
+            el.style.color = '#1e293b';
+            el.style.borderColor = '#e2e8f0';
+        });
+        document.querySelectorAll('.form-control, .form-select').forEach(el => {
+            el.style.background = '#f8fafc';
+            el.style.color = '#1e293b';
+            el.style.borderColor = '#e2e8f0';
+        });
+        document.querySelector('.bottom-nav').style.background = 'white';
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+            el.style.color = '#94a3b8';
+        });
+    }
+}
+
+// ==================== TOAST ====================
+function showToast(icon, message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast-custom';
+    toast.innerHTML = `<span style="font-size:1.2rem;margin-right:10px;">${icon}</span> ${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// ==================== EXCEL EXPORT ====================
+function exportExcel() {
+    const table = document.querySelector('#reportContent table');
+    if (!table) {
+        showToast('⚠️', 'প্রথমে রিপোর্ট জেনারেট করুন');
+        return;
+    }
+    
+    let csv = '\uFEFF';
+    const rows = table.querySelectorAll('tr');
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('td, th');
+        const rowData = Array.from(cols).map(col => `"${col.textContent.trim()}"`);
+        csv += rowData.join(',') + '\n';
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student_report_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅', 'এক্সেল রিপোর্ট ডাউনলোড হয়েছে');
+}
+
+// ==================== NOTIFICATION ====================
+function showNotification(title, body) {
+    if (Notification.permission === 'granted') {
+        new Notification(title, { body });
+    } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(perm => {
+            if (perm === 'granted') {
+                new Notification(title, { body });
+            }
+        });
+    }
+    showToast('🔔', body);
+}
+
+// ==================== LOAD FIREBASE SDK ====================
+function loadFirebaseSDK() {
+    if (document.querySelector('script[src*="firebase-app"]')) return;
+    
+    const scripts = [
+        'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
+        'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js'
+    ];
+    
+    scripts.forEach(src => {
+        const script = document.createElement('script');
+        script.src = src;
+        document.head.appendChild(script);
+    });
+}
+
+loadFirebaseSDK();
+
+// ==================== INIT ====================
+console.log('📚 Student DB System Loaded');
+console.log('👤 Default Login: mkshihab / 076');
+console.log('📋 Demo Students: Shihab, Bappy, Meraz, Sakib, Sneha');
+console.log('💡 "ডেমো ডেটা লোড করুন" বাটন ক্লিক করে ডেটা রিলোড করতে পারেন');
+
+if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+}
+</script>
+
+<!-- Bootstrap JS for Modals -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
